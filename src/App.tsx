@@ -1,14 +1,61 @@
+// React is untyped in this project; keep the import until its type package is added.
+// @ts-expect-error React has no declaration file in the current setup.
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import HomePageWeb from './pages/HomePageWeb';
+import HomePage from './pages/HomePage';
+import OurShows from './pages/OurShows';
+import AboutUs from './pages/AboutUs';
+import OnShowSearch from './pages/OnShowSearch';
+import ListenLiveSustain from './pages/ListenLiveSustain';
+import ListenLiveShow from './pages/ListenLiveShow';
 function App() {
-  return (
-    <BrowserRouter>
-        <Routes>
-			<Route path="/" element={<HomePageWeb />} />
-			<Route path="/HomePageWeb" element={<HomePageWeb />} />
-        </Routes>
-    </BrowserRouter>
+  return React.createElement(
+    BrowserRouter,
+    null,
+    React.createElement(
+      Routes,
+      null,
+      React.createElement(Route, {
+        path: '/',
+        element: React.createElement(HomePage),
+      }),
+      React.createElement(Route, {
+        path: '/HomePageWeb',
+        element: React.createElement(HomePage),
+      }),
+      React.createElement(Route, {
+        path: '/about',
+        element: React.createElement(AboutUs),
+      }),
+      React.createElement(Route, {
+        path: '/about-us',
+        element: React.createElement(AboutUs),
+      }),
+      React.createElement(Route, {
+        path: '/shows',
+        element: React.createElement(OurShows),
+      }),
+      React.createElement(Route, {
+        path: '/our-shows',
+        element: React.createElement(OurShows),
+      }),
+      React.createElement(Route, {
+        path: '/on-show-search',
+        element: React.createElement(OnShowSearch),
+      }),
+      React.createElement(Route, {
+        path: '/listen-live',
+        element: React.createElement(ListenLiveSustain),
+      }),
+      React.createElement(Route, {
+        path: '/listen-live/sustain',
+        element: React.createElement(ListenLiveSustain),
+      }),
+      React.createElement(Route, {
+        path: '/listen-live/show',
+        element: React.createElement(ListenLiveShow),
+      }),
+    ),
   );
 }
 export default App;
