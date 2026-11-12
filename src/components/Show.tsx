@@ -10,6 +10,7 @@ import episodes from '../data/episodes.json';
 export default function Show() {
   const { slug } = useParams();
   const [episodeToPlay, setEpisodeToPlay] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
   const show = shows.find((entry) => entry.slug === slug);
   const relatedEpisode = episodes.find((episode) => episode.showSlug === slug);
   const pastEpisodes = [
@@ -55,20 +56,56 @@ export default function Show() {
           </h2>
           <div className="space-y-[15px]">
             {pastEpisodes.map((episode) => (
-              <button
+              <div
                 key={episode.slug}
-                type="button"
-                onClick={() => setEpisodeToPlay(episode)}
-                aria-pressed={episodeToPlay?.slug === episode.slug}
-                className={`flex min-h-[56px] w-full items-center rounded-[15px] border bg-white px-5 py-[18px] text-left transition-shadow hover:shadow-md ${
-                  episodeToPlay?.slug === episode.slug ? 'border-[#1e9bf0]' : 'border-[#e5e7eb]'
+                className={`flex min-h-[56px] items-center rounded-[15px] bg-white transition-shadow hover:shadow-md ${
+                  episodeToPlay?.slug === episode.slug
+                    ? 'border-2 border-[#1e9bf0]'
+                    : 'border border-[#e5e7eb]'
                 }`}
               >
-                <div className="space-y-1">
-                  <p className="text-[17px] font-semibold leading-none">Episode {episode.number}</p>
-                  <p className="text-[14px] leading-none text-[#6b7280]">DATE</p>
-                </div>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEpisodeToPlay(episode);
+                    setIsPlaying(false);
+                  }}
+                  aria-pressed={episodeToPlay?.slug === episode.slug}
+                  className="flex min-w-0 flex-1 items-center px-5 py-[18px] text-left"
+                >
+                  <div className="space-y-1">
+                    <p className="text-[17px] font-semibold leading-none">Episode {episode.number}</p>
+                    <p className="text-[14px] leading-none text-[#6b7280]">DATE</p>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  aria-label={
+                    episodeToPlay?.slug === episode.slug && isPlaying
+                      ? `Pause episode ${episode.number}`
+                      : `Play episode ${episode.number}`
+                  }
+                  aria-pressed={episodeToPlay?.slug === episode.slug && isPlaying}
+                  onClick={() => {
+                    if (episodeToPlay?.slug !== episode.slug) {
+                      setEpisodeToPlay(episode);
+                      setIsPlaying(true);
+                    } else {
+                      setIsPlaying((playing) => !playing);
+                    }
+                  }}
+                  className="mr-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[rgba(30,155,240,0.25)] bg-[rgba(30,155,240,0.09)] transition-colors hover:bg-[rgba(30,155,240,0.16)]"
+                >
+                  {episodeToPlay?.slug === episode.slug && isPlaying ? (
+                    <span className="flex gap-1" aria-hidden="true">
+                      <span className="h-4 w-1 rounded-full bg-[#1e9bf0]" />
+                      <span className="h-4 w-1 rounded-full bg-[#1e9bf0]" />
+                    </span>
+                  ) : (
+                    <img src="/assets/play.svg" alt="" className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
             ))}
           </div>
         </div>
