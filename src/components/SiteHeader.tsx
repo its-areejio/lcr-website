@@ -35,7 +35,7 @@ export default function SiteHeader({ active }: { active: 'home' | 'about' | 'sho
             active === 'x-label' ? 'font-bold' : 'font-normal'
           }`}
         >
-          X LABEL
+          X-LABEL
         </Link>
         <Link
           to="/listen-live"

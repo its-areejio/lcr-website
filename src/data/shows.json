@@ -1,0 +1,34 @@
+[
+  {
+    "slug": "the-underground-tapedeck",
+    "title": "The Underground Tapedeck",
+    "time": "14:00",
+    "description": "Its all 70s & 80s! Rewinding back to the best decades for music. The Underground Tapedeck is your interchange for music and everything TFL!",
+    "image": "/assets/underground-tapedeck.png",
+    "day": "Monday"
+  },
+  {
+    "slug": "film-club",
+    "title": "Film Club",
+    "time": "17:00",
+    "description": "The first rule of film club is you don't talk about film club. Join Archie and Eliona as they don't talk about films!",
+    "image": "/assets/film-club.png",
+    "day": "Monday"
+  },
+  {
+    "slug": "on-track",
+    "title": "On Track",
+    "time": "19:00",
+    "description": "Join Sarah Bourne every Monday evening to get On Track, with a mix of top tunes, sports chat, and the latest highlights from Loughborough and beyond!",
+    "image": "/assets/on-track.png",
+    "day": "Monday"
+  },
+  {
+    "slug": "under-the-microscope",
+    "title": "Under the Microscope",
+    "time": "17:00",
+    "description": "Feel like you keep listening to the same things over and over again? Join Areej every Tuesday as they take you through the world's lesser-known musicians.",
+    "image": "/assets/under-the-microscope.png",
+    "day": "Tuesday"
+  }
+]

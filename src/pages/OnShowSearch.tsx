@@ -3,21 +3,7 @@
 // @ts-nocheck
 import { useState } from 'react';
 import SiteHeader from '../components/SiteHeader';
-
-const shows = [
-  {
-    title: 'The Underground Tapedeck',
-    time: '14:00',
-    image: '/assets/underground-tapedeck.png',
-    description: 'Its all 70s & 80s! Rewinding back to the best decades for music. The Underground Tapedeck is your interchange for music and everything TFL!',
-  },
-  {
-    title: 'Under the Microscope',
-    time: '17:00',
-    image: '/assets/under-the-microscope.png',
-    description: 'Feel like you keep listening to the same things over and over again? Join Areej every Tuesday as they take you through the world’s lesser-known musicians.',
-  },
-];
+import shows from '../data/shows.json';
 
 export default function OnShowSearch() {
   const [query, setQuery] = useState('');
@@ -48,11 +34,11 @@ export default function OnShowSearch() {
         </label>
         <div className="mt-10 flex flex-wrap gap-4">
           {filtered.map((show) => (
-            <article key={show.title} className="w-[301px] rounded-[14px] border border-[#e5e7eb] bg-white p-[13px]">
+            <a key={show.title} href={`/shows/${show.slug}`} className="block w-[301px] rounded-[14px] border border-[#e5e7eb] bg-white p-[13px] transition-shadow hover:shadow-md">
               <img src={show.image} alt="" className="h-[180px] w-[268px] rounded-[10px] object-cover" />
               <h3 className="mt-3 text-[14px] font-semibold">{show.title}</h3>
               <p className="text-[12px] leading-[18px] text-[#6b7280]">{show.time}<br />{show.description}</p>
-            </article>
+            </a>
           ))}
         </div>
       </section>

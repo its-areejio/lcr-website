@@ -2,7 +2,6 @@
 // lacks React's JSX type declarations.
 // @ts-nocheck
 import SiteHeader from '../components/SiteHeader';
-import ListenLiveToggle from '../components/ListenLiveToggle';
 
 export default function ListenLiveShow() {
   return (
@@ -12,9 +11,6 @@ export default function ListenLiveShow() {
         <p className="text-[12px] font-bold tracking-[1px] text-[#1e9bf0]">#LCRISMASSIVE</p>
         <h1 className="mt-4 text-[28px] font-bold md:text-[32px]">Now Playing</h1>
       </section>
-      <div className="flex justify-center px-5 pt-6 md:pt-8">
-        <ListenLiveToggle active="show" />
-      </div>
       <section className="grid gap-10 px-5 py-8 md:grid-cols-[560px_406px] md:justify-center md:justify-items-center md:gap-16 md:pt-[116px]">
         <article>
           <img src="/assets/on-track.png" alt="" className="h-auto w-full rounded-[10px] object-cover" />

@@ -1,12 +1,14 @@
 // Type checking is disabled for this component because the project currently
 // lacks React's JSX type declarations.
 // @ts-nocheck
+import { useState } from 'react';
 import SiteHeader from '../components/SiteHeader';
-import ListenLiveToggle from '../components/ListenLiveToggle';
 
 const tracks = ['Title', 'Title', 'Title'];
 
 export default function ListenLiveSustain() {
+  const [isPlaying, setIsPlaying] = useState(false);
+
   return (
     <main className="min-h-screen bg-[#f3f4f6] text-[#111827]">
       <SiteHeader active="listen" />
@@ -14,9 +16,6 @@ export default function ListenLiveSustain() {
         <p className="text-[12px] font-bold tracking-[1px] text-[#1e9bf0]">#LCRISMASSIVE</p>
         <h1 className="mt-4 text-[28px] font-bold md:text-[32px]">Now Playing</h1>
       </section>
-      <div className="flex justify-center px-5 pt-6 md:pt-8">
-        <ListenLiveToggle active="sustain" />
-      </div>
       <section className="grid gap-10 px-5 py-8 md:grid-cols-[560px_406px] md:justify-center md:justify-items-center md:gap-16 md:pt-[116px]">
         <div className="w-full min-w-0">
           <h2 className="mb-4 text-left text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">Just Played</h2>
@@ -48,6 +47,24 @@ export default function ListenLiveSustain() {
             </div>
             <div className="mt-6 h-1 rounded bg-[#e5e7eb]"><div className="h-1 w-2/3 rounded bg-[#1e9bf0]" /></div>
             <div className="mt-1 flex justify-between text-xs text-[#6b7280]"><span>1:45</span><span>3:22</span></div>
+            <div className="mt-4 flex justify-center">
+              <button
+                type="button"
+                aria-label={isPlaying ? 'Pause current track' : 'Play current track'}
+                aria-pressed={isPlaying}
+                onClick={() => setIsPlaying((playing) => !playing)}
+                className="flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[rgba(30,155,240,0.25)] bg-[rgba(30,155,240,0.09)] transition-colors hover:bg-[rgba(30,155,240,0.16)]"
+              >
+                {isPlaying ? (
+                  <span className="flex gap-1" aria-hidden="true">
+                    <span className="h-6 w-1 rounded-full bg-[#1e9bf0]" />
+                    <span className="h-6 w-1 rounded-full bg-[#1e9bf0]" />
+                  </span>
+                ) : (
+                  <img src="/assets/play.svg" alt="" className="h-6 w-6" />
+                )}
+              </button>
+            </div>
           </article>
         </div>
       </section>

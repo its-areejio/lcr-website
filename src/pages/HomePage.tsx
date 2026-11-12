@@ -1,15 +1,13 @@
 // Type checking is disabled for this component because the project currently
 // lacks React's JSX type declarations.
 // @ts-nocheck
+import { Link } from 'react-router-dom';
 import SiteHeader from '../components/SiteHeader';
-
-const recentShows = [
-  ['Loughfessional', 'Episode 6 · November 4'],
-  ['LCR Cribz', 'Episode 1 · November 3'],
-  ['On Track', 'Episode 7 · November 2'],
-];
+import shows from '../data/shows.json';
+import episodes from '../data/episodes.json';
 
 const nextUpSongs = ['Title - Artist', 'Title - Artist', 'Title - Artist'];
+const todaysShows = shows.slice(0, 2);
 
 export default function HomePage() {
   return (
@@ -22,7 +20,7 @@ export default function HomePage() {
         <div className="grid gap-8 md:grid-cols-[390px_325px_1fr]">
           <div className="space-y-5">
             <h2 className="text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">Currently Playing</h2>
-            <article className="rounded-[18px] border border-[#e5e7eb] bg-white p-5">
+            <Link to="/listen-live" className="block rounded-[18px] border border-[#e5e7eb] bg-white p-5 transition-shadow hover:shadow-md">
             <img src="/assets/cemetery-drive.png" alt="" className="h-[335px] w-full rounded-[18px] object-cover" />
             <div className="mt-5 flex items-center justify-between">
               <div><h2 className="text-[19px] font-bold">Cemetery Drive</h2><p className="text-[15px] text-[#6b7280]">My Chemical Romance</p></div>
@@ -30,7 +28,7 @@ export default function HomePage() {
             </div>
             <div className="mt-5 h-1 rounded bg-[#e5e7eb]"><div className="h-1 w-2/3 rounded bg-[#1e9bf0]" /></div>
             <div className="mt-1 flex justify-between text-xs text-[#6b7280]"><span>1:45</span><span>3:22</span></div>
-            </article>
+            </Link>
             <section className="rounded-[15px] border border-[#e5e7eb] bg-white p-5">
               <h2 className="mb-3 text-sm font-bold uppercase tracking-[1px] text-[#6b7280]">Next Up</h2>
               <div className="space-y-2 text-sm text-[#374151]">
@@ -42,18 +40,34 @@ export default function HomePage() {
           </div>
           <div className="space-y-4">
             <h2 className="text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">Today's Shows</h2>
-            <img src="/assets/underground-tapedeck.png" alt="" className="h-[218px] w-full rounded-xl object-cover" />
-            <div><h2 className="font-bold">The Underground Tapedeck</h2><p className="text-sm text-[#6b7280]">14:00<br />Its all 70s & 80s! Rewinding back to the best decades for music.</p></div>
-            <img src="/assets/film-club.png" alt="" className="h-[203px] w-full rounded-xl object-cover" />
-            <div><h2 className="font-bold">Film Club</h2><p className="text-sm text-[#6b7280]">17:00<br />The first rule of film club is you don't talk about film club. Join Archie and Eliona as they don't talk about films!</p></div>
+            {todaysShows.map((show) => (
+              <a key={show.title} href={`/shows/${show.slug}`} className="block transition-opacity hover:opacity-80">
+                <img src={show.image} alt="" className="h-[218px] w-full rounded-xl object-cover" />
+                <div><h2 className="font-bold">{show.title}</h2><p className="text-sm text-[#6b7280]">{show.time}<br />{show.description}</p></div>
+              </a>
+            ))}
           </div>
           <div className="space-y-4">
             <h2 className="text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">Relive the Magic</h2>
-            {recentShows.map(([title, subtitle]) => (
-              <article key={title} className="rounded-[15px] border border-[#e5e7eb] bg-white px-5 py-[18px]">
-                <h2 className="font-bold">{title}</h2><p className="text-sm text-[#6b7280]">{subtitle}</p>
-              </article>
-            ))}
+            {episodes.map((episode) => {
+              const content = (
+                <>
+                  <h2 className="font-bold">{episode.title}</h2>
+                  <p className="text-sm text-[#6b7280]">{episode.subtitle}</p>
+                </>
+              );
+              const className = "block rounded-[15px] border border-[#e5e7eb] bg-white px-5 py-[18px]";
+
+              return episode.showSlug ? (
+                <a key={episode.title} href={`/shows/${episode.showSlug}`} className={`${className} transition-shadow hover:shadow-md`}>
+                  {content}
+                </a>
+              ) : (
+                <article key={episode.title} className={className}>
+                  {content}
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>

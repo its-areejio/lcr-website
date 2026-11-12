@@ -2,14 +2,7 @@
 // lacks React's JSX type declarations.
 // @ts-nocheck
 import SiteHeader from '../components/SiteHeader';
-
-const articleSiteUrl = '';
-
-const articles = Array.from({ length: 8 }, (_, index) => ({
-  slug: `article-${index + 1}`,
-  title: 'TITLE',
-  description: 'Description',
-}));
+import articles from '../data/articles.json';
 
 export default function XLabel() {
   return (
@@ -27,7 +20,7 @@ export default function XLabel() {
         {articles.map((article) => (
           <a
             key={article.slug}
-            href={`${articleSiteUrl}/${article.slug}`}
+            href={`/articles/${article.slug}`}
             className="mx-0 block h-[200px] w-full max-w-none rounded-[10px] border border-[#e5e7eb] bg-white p-2 transition-shadow hover:shadow-md"
           >
             <div className="h-[105px] w-full rounded-[7px] border border-[#e5e7eb] bg-[#f3f4f6]" />

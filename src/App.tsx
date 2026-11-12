@@ -9,6 +9,9 @@ import OnShowSearch from './pages/OnShowSearch';
 import ListenLiveSustain from './pages/ListenLiveSustain';
 import ListenLiveShow from './pages/ListenLiveShow';
 import XLabel from './pages/XLabel';
+import Show from './components/Show';
+import Episode from './components/Episode';
+import Article from './components/Article';
 function App() {
   return React.createElement(
     BrowserRouter,
@@ -47,6 +50,18 @@ function App() {
       React.createElement(Route, {
         path: '/on-show-search',
         element: React.createElement(OnShowSearch),
+      }),
+      React.createElement(Route, {
+        path: '/shows/:slug',
+        element: React.createElement(Show),
+      }),
+      React.createElement(Route, {
+        path: '/episode/:title',
+        element: React.createElement(Episode),
+      }),
+      React.createElement(Route, {
+        path: '/articles/:slug',
+        element: React.createElement(Article),
       }),
       React.createElement(Route, {
         path: '/listen-live',

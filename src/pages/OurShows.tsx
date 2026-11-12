@@ -3,13 +3,13 @@
 // @ts-nocheck
 import { useMemo, useState } from 'react';
 import SiteHeader from '../components/SiteHeader';
+import shows from '../data/shows.json';
 
 type Show = {
   title: string;
   time: string;
   description: string;
   image?: string;
-  desktopOnly?: boolean;
 };
 
 const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -23,39 +23,15 @@ const compactTabSizes = [
   'md:w-[90px]',
 ];
 
-const shows: Show[] = [
-  {
-    title: 'The Underground Tapedeck',
-    time: '14:00',
-    description:
-      'Its all 70s & 80s! Rewinding back to the best decades for music. The Underground Tapedeck is your interchange for music and everything TFL!',
-    image: '/assets/underground-tapedeck.png',
-  },
-  {
-    title: 'Film Club',
-    time: '17:00',
-    description:
-      "The first rule of film club is you don't talk about film club. Join Archie and Eliona as they don't talk about films!",
-    image: '/assets/film-club.png',
-  },
-  {
-    title: 'On Track',
-    time: '19:00',
-    description:
-      'Join Sarah Bourne every Monday evening to get On Track, with a mix of top tunes, sports chat, and the latest highlights from Loughborough and beyond!',
-    image: '/assets/on-track.png',
-    desktopOnly: true,
-  },
-];
-
 export default function OurShows() {
   const [selectedDay, setSelectedDay] = useState('Monday');
   const [query, setQuery] = useState('');
 
-  const filteredShows = useMemo(
+  const searchResults = useMemo(
     () => shows.filter((show) => show.title.toLowerCase().includes(query.toLowerCase())),
     [query],
   );
+  const scheduledShows = shows.filter((show) => show.day === selectedDay);
 
   return (
     <main className="min-h-screen bg-[#f3f4f6] text-[#111827]">
@@ -87,6 +63,33 @@ export default function OurShows() {
             </label>
           </div>
 
+          {query.trim() && (
+            <div className="mt-8 space-y-4 md:mt-[38px]" aria-live="polite">
+              <h2 className="text-[24px] font-bold leading-normal">Search Results</h2>
+              <div className="grid gap-4 md:grid-cols-3">
+                {searchResults.map((show) => (
+                  <a
+                    key={`search-${show.title}`}
+                    href={`/shows/${show.slug}`}
+                    className="block w-[301px] rounded-[14px] border border-[#e5e7eb] bg-white p-[13px] transition-shadow hover:shadow-md md:w-full"
+                  >
+                    <img
+                      src={show.image}
+                      alt=""
+                      className="h-[180px] w-full rounded-[10px] border border-[#e5e7eb] object-cover"
+                    />
+                    <div className="mt-3 space-y-0.5 text-[12px] leading-[18px] text-[#6b7280]">
+                      <h3 className="text-[14px] font-semibold leading-normal text-[#111827]">{show.title}</h3>
+                      <p>{show.time}</p>
+                      <p>{show.description}</p>
+                    </div>
+                  </a>
+                ))}
+                {searchResults.length === 0 && <p className="py-8 text-center text-sm text-[#6b7280]">No shows found.</p>}
+              </div>
+            </div>
+          )}
+
           <div className="mt-8 space-y-4 md:mt-[38px]">
             <h2 className="text-[24px] font-bold leading-normal">Weekly Schedule</h2>
             <div className="grid grid-cols-2 gap-2 md:flex md:h-12 md:gap-1 md:border-b-[6px] md:border-[#0049ac] md:shadow-[0px_2px_6px_0px_rgba(14,154,235,0.4)]">
@@ -109,15 +112,14 @@ export default function OurShows() {
             </div>
           </div>
 
-          <div className="mt-5 space-y-4 md:mt-0 md:flex md:h-[425px] md:justify-between md:space-y-0 md:bg-[rgba(77,186,247,0.3)] md:px-[53px] md:pt-[23px]">
-            {selectedDay === 'Monday' ? (
+          <div className="mt-5 space-y-4 md:mt-0 md:flex md:min-h-[425px] md:items-start md:justify-between md:space-y-0 md:bg-[rgba(77,186,247,0.3)] md:px-[53px] md:pt-[23px]">
+            {scheduledShows.length > 0 ? (
               <>
-                {filteredShows.map((show) => (
-                  <article
+                {scheduledShows.map((show) => (
+                  <a
                     key={show.title}
-                    className={`mx-auto w-[301px] rounded-[14px] border border-[#e5e7eb] bg-white p-[13px] md:mx-0 md:h-[341px] ${
-                      show.desktopOnly ? 'hidden md:block' : ''
-                    }`}
+                    href={`/shows/${show.slug}`}
+                    className="mx-auto block w-[301px] rounded-[14px] border border-[#e5e7eb] bg-white p-[13px] transition-shadow hover:shadow-md md:mx-0"
                   >
                     <img
                       src={show.image}
@@ -129,9 +131,8 @@ export default function OurShows() {
                       <p>{show.time}</p>
                       <p>{show.description}</p>
                     </div>
-                  </article>
+                  </a>
                 ))}
-                {filteredShows.length === 0 && <p className="py-8 text-center text-sm text-[#6b7280]">No shows found.</p>}
               </>
             ) : (
               <p className="flex w-full items-center justify-center py-8 text-center text-sm text-[#6b7280] md:h-full">
