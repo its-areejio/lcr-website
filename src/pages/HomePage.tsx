@@ -19,7 +19,7 @@ export default function HomePage() {
       <section className="px-6 py-8 md:px-12">
         <div className="grid gap-8 md:grid-cols-[390px_325px_1fr]">
           <div className="space-y-5">
-            <h2 className="text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">Currently Playing</h2>
+            <h2 className="text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">What's Live</h2>
             <Link to="/listen-live" className="block rounded-[18px] border border-[#e5e7eb] bg-white p-5 transition-shadow hover:shadow-md">
             <img src="/assets/cemetery-drive.png" alt="" className="h-[335px] w-full rounded-[18px] object-cover" />
             <div className="mt-5 flex items-center justify-between">

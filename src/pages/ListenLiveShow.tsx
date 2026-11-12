@@ -2,8 +2,17 @@
 // lacks React's JSX type declarations.
 // @ts-nocheck
 import SiteHeader from '../components/SiteHeader';
+import { usePlayer } from '../components/PlayerContext';
 
 export default function ListenLiveShow() {
+  const { item, isPlaying, selectItem, togglePlaying } = usePlayer();
+  const liveItem = {
+    kind: 'live',
+    title: 'On Track',
+    subtitle: 'Listen Live',
+  };
+  const isLivePlaying = item?.kind === 'live' && item.title === liveItem.title && isPlaying;
+
   return (
     <main className="min-h-screen bg-[#f3f4f6] text-[#111827]">
       <SiteHeader active="listen" />
@@ -19,14 +28,34 @@ export default function ListenLiveShow() {
             19:00<br />
             Join Sarah Bourne every Monday evening to get On Track, with a mix of top tunes, sports chat, and the latest highlights from Loughborough and beyond!
           </p>
+          <button
+            type="button"
+            aria-label={isLivePlaying ? 'Pause live show' : 'Play live show'}
+            aria-pressed={isLivePlaying}
+            onClick={() => {
+              if (isLivePlaying) {
+                togglePlaying();
+              } else {
+                selectItem(liveItem, true);
+              }
+            }}
+            className="mx-auto mt-6 flex h-14 w-14 items-center justify-center rounded-full border border-[rgba(30,155,240,0.25)] bg-[rgba(30,155,240,0.09)] transition-colors hover:bg-[rgba(30,155,240,0.16)]"
+          >
+            {isLivePlaying ? (
+              <span className="flex gap-1" aria-hidden="true">
+                <span className="h-5 w-1 rounded-full bg-[#1e9bf0]" />
+                <span className="h-5 w-1 rounded-full bg-[#1e9bf0]" />
+              </span>
+            ) : (
+              <img src="/assets/play.svg" alt="" className="h-6 w-6" />
+            )}
+          </button>
         </article>
         <div>
           <h2 className="mb-4 text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">Just Played</h2>
           <article className="rounded-[18px] border border-[#e5e7eb] bg-white p-6">
             <img src="/assets/cemetery-drive.png" alt="" className="mx-auto h-[309px] w-[309px] object-cover" />
             <div className="mt-5"><h3 className="text-xl font-semibold">Cemetery Drive</h3><p className="text-[#6b7280]">My Chemical Romance</p></div>
-            <div className="mt-6 h-1 rounded bg-[#e5e7eb]"><div className="h-1 w-2/3 rounded bg-[#1e9bf0]" /></div>
-            <div className="mt-1 flex justify-between text-xs text-[#6b7280]"><span>1:45</span><span>3:22</span></div>
           </article>
         </div>
       </section>

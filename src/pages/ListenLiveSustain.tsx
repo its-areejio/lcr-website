@@ -1,13 +1,19 @@
 // Type checking is disabled for this component because the project currently
 // lacks React's JSX type declarations.
 // @ts-nocheck
-import { useState } from 'react';
 import SiteHeader from '../components/SiteHeader';
+import { usePlayer } from '../components/PlayerContext';
 
 const tracks = ['Title', 'Title', 'Title'];
+const liveTrack = {
+  kind: 'live',
+  title: 'Cemetery Drive',
+  subtitle: 'My Chemical Romance',
+};
 
 export default function ListenLiveSustain() {
-  const [isPlaying, setIsPlaying] = useState(false);
+  const { item, isPlaying, selectItem, togglePlaying } = usePlayer();
+  const isLivePlaying = item?.kind === 'live' && isPlaying;
 
   return (
     <main className="min-h-screen bg-[#f3f4f6] text-[#111827]">
@@ -50,12 +56,18 @@ export default function ListenLiveSustain() {
             <div className="mt-4 flex justify-center">
               <button
                 type="button"
-                aria-label={isPlaying ? 'Pause current track' : 'Play current track'}
-                aria-pressed={isPlaying}
-                onClick={() => setIsPlaying((playing) => !playing)}
+                aria-label={isLivePlaying ? 'Pause current track' : 'Play current track'}
+                aria-pressed={isLivePlaying}
+                onClick={() => {
+                  if (item?.kind === 'live') {
+                    togglePlaying();
+                  } else {
+                    selectItem(liveTrack, true);
+                  }
+                }}
                 className="flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[rgba(30,155,240,0.25)] bg-[rgba(30,155,240,0.09)] transition-colors hover:bg-[rgba(30,155,240,0.16)]"
               >
-                {isPlaying ? (
+                {isLivePlaying ? (
                   <span className="flex gap-1" aria-hidden="true">
                     <span className="h-6 w-1 rounded-full bg-[#1e9bf0]" />
                     <span className="h-6 w-1 rounded-full bg-[#1e9bf0]" />

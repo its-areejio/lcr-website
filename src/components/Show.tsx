@@ -1,16 +1,15 @@
 // Type checking is disabled for this component because the project currently
 // lacks React's JSX type declarations.
 // @ts-nocheck
-import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import SiteHeader from './SiteHeader';
+import { usePlayer } from './PlayerContext';
 import shows from '../data/shows.json';
 import episodes from '../data/episodes.json';
 
 export default function Show() {
   const { slug } = useParams();
-  const [episodeToPlay, setEpisodeToPlay] = useState(null);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const { item: episodeToPlay, isPlaying, selectItem, togglePlaying } = usePlayer();
   const show = shows.find((entry) => entry.slug === slug);
   const relatedEpisode = episodes.find((episode) => episode.showSlug === slug);
   const pastEpisodes = [
@@ -67,8 +66,12 @@ export default function Show() {
                 <button
                   type="button"
                   onClick={() => {
-                    setEpisodeToPlay(episode);
-                    setIsPlaying(false);
+                    selectItem({
+                      ...episode,
+                      showName: show?.title,
+                      image: show?.image,
+                      description: show?.description,
+                    });
                   }}
                   aria-pressed={episodeToPlay?.slug === episode.slug}
                   className="flex min-w-0 flex-1 items-center px-5 py-[18px] text-left"
@@ -88,10 +91,17 @@ export default function Show() {
                   aria-pressed={episodeToPlay?.slug === episode.slug && isPlaying}
                   onClick={() => {
                     if (episodeToPlay?.slug !== episode.slug) {
-                      setEpisodeToPlay(episode);
-                      setIsPlaying(true);
+                      selectItem(
+                        {
+                          ...episode,
+                          showName: show?.title,
+                          image: show?.image,
+                          description: show?.description,
+                        },
+                        true,
+                      );
                     } else {
-                      setIsPlaying((playing) => !playing);
+                      togglePlaying();
                     }
                   }}
                   className="mr-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[rgba(30,155,240,0.25)] bg-[rgba(30,155,240,0.09)] transition-colors hover:bg-[rgba(30,155,240,0.16)]"

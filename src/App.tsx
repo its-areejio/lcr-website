@@ -12,69 +12,80 @@ import XLabel from './pages/XLabel';
 import Show from './components/Show';
 import Episode from './components/Episode';
 import Article from './components/Article';
+import { PlayerProvider } from './components/PlayerContext';
+import PersistentPlayer from './components/PersistentPlayer';
 function App() {
   return React.createElement(
-    BrowserRouter,
+    PlayerProvider,
     null,
     React.createElement(
-      Routes,
+      BrowserRouter,
       null,
-      React.createElement(Route, {
-        path: '/',
-        element: React.createElement(HomePage),
-      }),
-      React.createElement(Route, {
-        path: '/HomePageWeb',
-        element: React.createElement(HomePage),
-      }),
-      React.createElement(Route, {
-        path: '/about',
-        element: React.createElement(AboutUs),
-      }),
-      React.createElement(Route, {
-        path: '/about-us',
-        element: React.createElement(AboutUs),
-      }),
-      React.createElement(Route, {
-        path: '/shows',
-        element: React.createElement(OurShows),
-      }),
-      React.createElement(Route, {
-        path: '/our-shows',
-        element: React.createElement(OurShows),
-      }),
-      React.createElement(Route, {
-        path: '/x-label',
-        element: React.createElement(XLabel),
-      }),
-      React.createElement(Route, {
-        path: '/on-show-search',
-        element: React.createElement(OnShowSearch),
-      }),
-      React.createElement(Route, {
-        path: '/shows/:slug',
-        element: React.createElement(Show),
-      }),
-      React.createElement(Route, {
-        path: '/episode/:title',
-        element: React.createElement(Episode),
-      }),
-      React.createElement(Route, {
-        path: '/articles/:slug',
-        element: React.createElement(Article),
-      }),
-      React.createElement(Route, {
-        path: '/listen-live',
-        element: React.createElement(ListenLiveSustain),
-      }),
-      React.createElement(Route, {
-        path: '/listen-live/sustain',
-        element: React.createElement(ListenLiveSustain),
-      }),
-      React.createElement(Route, {
-        path: '/listen-live/show',
-        element: React.createElement(ListenLiveShow),
-      }),
+      React.createElement(
+        React.Fragment,
+        null,
+        React.createElement(
+          Routes,
+          null,
+          React.createElement(Route, {
+            path: '/',
+            element: React.createElement(HomePage),
+          }),
+          React.createElement(Route, {
+            path: '/HomePageWeb',
+            element: React.createElement(HomePage),
+          }),
+          React.createElement(Route, {
+            path: '/about',
+            element: React.createElement(AboutUs),
+          }),
+          React.createElement(Route, {
+            path: '/about-us',
+            element: React.createElement(AboutUs),
+          }),
+          React.createElement(Route, {
+            path: '/shows',
+            element: React.createElement(OurShows),
+          }),
+          React.createElement(Route, {
+            path: '/our-shows',
+            element: React.createElement(OurShows),
+          }),
+          React.createElement(Route, {
+            path: '/x-label',
+            element: React.createElement(XLabel),
+          }),
+          React.createElement(Route, {
+            path: '/on-show-search',
+            element: React.createElement(OnShowSearch),
+          }),
+          React.createElement(Route, {
+            path: '/shows/:slug',
+            element: React.createElement(Show),
+          }),
+          React.createElement(Route, {
+            path: '/episode/:title',
+            element: React.createElement(Episode),
+          }),
+          React.createElement(Route, {
+            path: '/articles/:slug',
+            element: React.createElement(Article),
+          }),
+          React.createElement(Route, {
+            path: '/listen-live',
+            element: React.createElement(ListenLiveSustain),
+          }),
+          React.createElement(Route, {
+            path: '/listen-live/sustain',
+            element: React.createElement(ListenLiveSustain),
+          }),
+          React.createElement(Route, {
+            path: '/listen-live/show',
+            element: React.createElement(ListenLiveShow),
+          }),
+        ),
+        React.createElement(PersistentPlayer),
+      ),
     ),
   );
 }
