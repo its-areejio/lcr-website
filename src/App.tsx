@@ -8,6 +8,7 @@ import AboutUs from './pages/AboutUs';
 import OnShowSearch from './pages/OnShowSearch';
 import ListenLiveSustain from './pages/ListenLiveSustain';
 import ListenLiveShow from './pages/ListenLiveShow';
+import XLabel from './pages/XLabel';
 function App() {
   return React.createElement(
     BrowserRouter,
@@ -38,6 +39,10 @@ function App() {
       React.createElement(Route, {
         path: '/our-shows',
         element: React.createElement(OurShows),
+      }),
+      React.createElement(Route, {
+        path: '/x-label',
+        element: React.createElement(XLabel),
       }),
       React.createElement(Route, {
         path: '/on-show-search',
