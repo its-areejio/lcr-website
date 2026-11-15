@@ -14,6 +14,7 @@ import Episode from './components/Episode';
 import Article from './components/Article';
 import { PlayerProvider } from './components/PlayerContext';
 import PersistentPlayer from './components/PersistentPlayer';
+
 function App() {
   return React.createElement(
     PlayerProvider,
