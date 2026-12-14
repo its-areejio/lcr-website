@@ -26,7 +26,7 @@ function formatTime(seconds) {
 }
 
 export default function PersistentPlayer() {
-  const { item, isPlaying, togglePlaying, currentTime, duration, playbackError, seek } = usePlayer();
+  const { item, isPlaying, liveSong, togglePlaying, currentTime, duration, playbackError, seek } = usePlayer();
   const [isExpanded, setIsExpanded] = useState(false);
 
   if (!item) {
@@ -34,9 +34,10 @@ export default function PersistentPlayer() {
   }
 
   const isLive = item.kind === 'live';
-  const itemLabel = 'You\'re listening to';
-  const itemTitle = isLive ? item.title : item.showName;
-  const episodeLabel = isLive ? item.subtitle : `Episode ${item.number}`;
+  const isListeningLive = isLive && isPlaying;
+  const itemLabel = isListeningLive ? 'Listening Live' : 'You\'re listening to';
+  const itemTitle = isLive ? liveSong?.title || item.title : item.showName;
+  const episodeLabel = isLive ? liveSong?.artist || item.subtitle : `Episode ${item.number}`;
   const canExpand = !isLive;
   const progressPercentage = duration ? Math.min((currentTime / duration) * 100, 100) : 0;
 

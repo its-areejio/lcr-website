@@ -2,6 +2,7 @@
 // lacks React's JSX type declarations.
 // @ts-nocheck
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { getCurrentSong, type CurrentSong } from '../services/songService';
 
 const PlayerContext = createContext(null);
 
@@ -18,6 +19,8 @@ export function PlayerProvider({ children }) {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playbackError, setPlaybackError] = useState('');
+  const [liveSong, setLiveSong] = useState<CurrentSong | null>(null);
+  const [liveSongError, setLiveSongError] = useState('');
   const audioRef = useRef(null);
   const itemRef = useRef(null);
   const pauseFromSelectionRef = useRef(false);
@@ -88,11 +91,44 @@ export function PlayerProvider({ children }) {
     };
   }, []);
 
+  useEffect(() => {
+    let isActive = true;
+    let refreshTimeout: number | undefined;
+    const refreshLiveSong = async () => {
+      try {
+        const song = await getCurrentSong();
+        if (isActive) {
+          setLiveSong(song);
+          setLiveSongError('');
+        }
+      } catch (error) {
+        console.error('Unable to load the current live song', error);
+        if (isActive) {
+          setLiveSongError('Live track data is unavailable.');
+        }
+      } finally {
+        if (isActive) {
+          refreshTimeout = window.setTimeout(refreshLiveSong, 30000);
+        }
+      }
+    };
+
+    void refreshLiveSong();
+    return () => {
+      isActive = false;
+      if (refreshTimeout !== undefined) {
+        window.clearTimeout(refreshTimeout);
+      }
+    };
+  }, []);
+
   const value = useMemo(
     () => ({
       item,
       isPlaying,
       playbackError,
+      liveSong,
+      liveSongError,
       selectItem: (selectedItem, shouldPlay = false) => {
         const audio = audioRef.current;
         if (audio && !audio.paused) {
@@ -143,7 +179,7 @@ export function PlayerProvider({ children }) {
         setCurrentTime(targetTime);
       },
     }),
-    [item, isPlaying, currentTime, duration, playbackError],
+    [item, isPlaying, currentTime, duration, playbackError, liveSong, liveSongError],
   );
 
   return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;

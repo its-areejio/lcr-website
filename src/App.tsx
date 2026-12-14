@@ -8,6 +8,7 @@ import AboutUs from './pages/AboutUs';
 import OnShowSearch from './pages/OnShowSearch';
 import ListenLiveSustain from './pages/ListenLiveSustain';
 import ListenLiveShow from './pages/ListenLiveShow';
+import ListenLive from './pages/ListenLive';
 import Articles from './pages/Articles';
 import Show from './components/Show';
 import Episode from './components/Episode';
@@ -74,7 +75,7 @@ function App() {
           }),
           React.createElement(Route, {
             path: '/listen-live',
-            element: React.createElement(ListenLiveSustain),
+            element: React.createElement(ListenLive),
           }),
           React.createElement(Route, {
             path: '/listen-live/sustain',

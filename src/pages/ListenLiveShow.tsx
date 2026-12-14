@@ -1,17 +1,43 @@
 // Type checking is disabled for this component because the project currently
 // lacks React's JSX type declarations.
 // @ts-nocheck
+import { useEffect, useState } from 'react';
 import SiteHeader from '../components/SiteHeader';
 import { usePlayer } from '../components/PlayerContext';
+import { getRecentTracks, type RecentTrack } from '../services/songService';
 
 export default function ListenLiveShow() {
   const { item, isPlaying, selectItem, togglePlaying } = usePlayer();
+  const [recentTrack, setRecentTrack] = useState<RecentTrack | null>(null);
+  const [recentTrackError, setRecentTrackError] = useState('');
   const liveItem = {
     kind: 'live',
     title: 'On Track',
     subtitle: 'Listen Live',
   };
   const isLivePlaying = item?.kind === 'live' && item.title === liveItem.title && isPlaying;
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getRecentTracks()
+      .then((tracks) => {
+        if (isMounted) {
+          setRecentTrack(tracks[0] || null);
+          setRecentTrackError('');
+        }
+      })
+      .catch((error: unknown) => {
+        console.error('Unable to load recently played tracks', error);
+        if (isMounted) {
+          setRecentTrackError('Recently played track information is unavailable.');
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   return (
     <main className="min-h-screen bg-[#f3f4f6] text-[#111827]">
@@ -54,8 +80,12 @@ export default function ListenLiveShow() {
         <div>
           <h2 className="mb-4 text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">Just Played</h2>
           <article className="rounded-[18px] border border-[#e5e7eb] bg-white p-6">
-            <img src="/assets/cemetery-drive.png" alt="" className="mx-auto h-[309px] w-[309px] object-cover" />
-            <div className="mt-5"><h3 className="text-xl font-semibold">Cemetery Drive</h3><p className="text-[#6b7280]">My Chemical Romance</p></div>
+            <img src="/assets/lcr-logo.png" alt="" className="mx-auto h-[309px] w-[309px] object-contain" />
+            <div className="mt-5">
+              <h3 className="text-xl font-semibold">{recentTrack?.title || 'No recent track available'}</h3>
+              {recentTrack?.artist && <p className="text-[#6b7280]">{recentTrack.artist}</p>}
+              {recentTrackError && <p className="mt-2 text-sm text-[#6b7280]" role="status">{recentTrackError}</p>}
+            </div>
           </article>
         </div>
       </section>

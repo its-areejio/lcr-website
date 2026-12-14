@@ -3,45 +3,35 @@
 // @ts-nocheck
 import { useEffect, useState } from 'react';
 import SiteHeader from '../components/SiteHeader';
-import LiveStreamButton from '../components/LiveStreamButton';
-import { getCurrentSong, type CurrentSong } from '../services/songService';
-
-const tracks = ['Title', 'Title', 'Title'];
+import LiveNow from '../components/LiveNow';
+import { getRecentTracks, type RecentTrack } from '../services/songService';
 
 export default function ListenLiveSustain() {
-  const [currentSong, setCurrentSong] = useState<CurrentSong | null>(null);
-  const [songError, setSongError] = useState('');
+  const [recentTracks, setRecentTracks] = useState<RecentTrack[]>([]);
+  const [recentTracksError, setRecentTracksError] = useState('');
 
   useEffect(() => {
     let isMounted = true;
 
-    const loadCurrentSong = () => {
-      getCurrentSong()
-        .then((song) => {
-          if (isMounted) {
-            setCurrentSong(song);
-            setSongError('');
-          }
-        })
-        .catch((error: unknown) => {
-          console.error('Unable to load the current song', error);
-          if (isMounted) {
-            setSongError('Live track data is unavailable; showing placeholder data.');
-          }
-        });
-    };
-
-    loadCurrentSong();
-    const refreshInterval = window.setInterval(loadCurrentSong, 30000);
+    getRecentTracks()
+      .then((tracks) => {
+        if (isMounted) {
+          setRecentTracks(tracks);
+          setRecentTracksError('');
+        }
+      })
+      .catch((error: unknown) => {
+        console.error('Unable to load recently played tracks', error);
+        if (isMounted) {
+          setRecentTracksError('Recently played tracks are unavailable.');
+        }
+      });
 
     return () => {
       isMounted = false;
-      window.clearInterval(refreshInterval);
     };
   }, []);
 
-  const coverUrl = currentSong?.coverUrl?.trim();
-  const artist = currentSong?.artist?.trim();
   return (
     <main className="min-h-screen bg-[#f3f4f6] text-[#111827]">
       <SiteHeader active="listen" />
@@ -53,29 +43,18 @@ export default function ListenLiveSustain() {
         <div className="w-full min-w-0">
           <h2 className="mb-4 text-left text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">Just Played</h2>
           <div className="space-y-4">
-            {tracks.map((track, index) => (
-              <div key={`${track}-${index}`} className="w-full rounded-[15px] border border-[#e5e7eb] bg-white px-5 py-[18px]">
-                <p className="block w-full text-left text-lg font-semibold">{track}</p>
-                <p className="text-sm text-[#6b7280]">Artist</p>
+            {recentTracks.map((track, index) => (
+              <div key={`${track.title}-${index}`} className="w-full rounded-[15px] border border-[#e5e7eb] bg-white px-5 py-[18px]">
+                <p className="block w-full text-left text-lg font-semibold">{track.title}</p>
+                {track.artist && <p className="text-sm text-[#6b7280]">{track.artist}</p>}
               </div>
             ))}
+            {recentTracksError && <p className="text-sm text-[#6b7280]" role="status">{recentTracksError}</p>}
           </div>
         </div>
         <div>
           <h2 className="mb-4 text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">Currently Playing</h2>
-          <article className="rounded-[18px] border border-[#e5e7eb] bg-white p-6">
-            <img
-              src={coverUrl || '/assets/lcr-logo.png'}
-              alt={coverUrl ? `${currentSong?.title || 'Current song'} cover` : 'LCR logo'}
-              className={`mx-auto h-[309px] w-[309px] ${coverUrl ? 'object-cover' : 'object-contain'}`}
-            />
-            <div className="mt-5 text-left">
-              <h3 className="text-xl font-semibold">{currentSong?.title || 'Cemetery Drive'}</h3>
-              {artist && <p className="text-[#6b7280]">{artist}</p>}
-            </div>
-            <LiveStreamButton className="mx-auto mt-4" />
-          </article>
-          {songError && <p className="mt-2 text-sm text-[#6b7280]" role="status">{songError}</p>}
+          <LiveNow />
         </div>
       </section>
     </main>
