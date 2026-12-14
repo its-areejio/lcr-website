@@ -4,8 +4,22 @@
 import SiteHeader from '../components/SiteHeader';
 
 const team = [
-  { name: 'Karlotta Hamburg', role: 'Deputy Station manager - News', image: '/assets/karlotta.png' },
-  { name: 'Areej Akhtar', role: 'Deputy station manager - Music', image: '/assets/areej.png' },
+  {
+    name: 'Karlotta Hamburg',
+    role: 'Deputy Station Manager - News',
+    image: '/assets/karlotta.png',
+    intro: `Karlotta is a brand new member of LCR this year, having previously been part of another student radio station in her home country of Germany.
+    Studying Journalism here at Loughborough, she is passionate about current affairs, and is always looking for new ways to bring the latest 
+    updates to our listeners. For all things news and telling a story on air, Karlotta is your gal!`,
+  },
+  {
+    name: 'Areej Akhtar',
+    role: 'Deputy Station Manager - Music',
+    image: '/assets/areej.png',
+    intro: `Areej is a 2nd Year Computer Science student and began their journey with LCR in their first year at university.
+    Having ran their own show as soon as they could get one up and running, Areej loves all things musics, niche bands and obscure 
+    genre labels. For any queries about music on the system, or in general, Areej is your go-to person!`,
+  },
 ];
 
 export default function AboutUs() {
@@ -26,7 +40,9 @@ export default function AboutUs() {
           <img src="/assets/andrew-dallas.png" alt="" className="h-28 w-28 rounded-full object-cover" />
           <div className="mt-5 md:mt-0">
             <h2 className="text-[24px] font-bold leading-8">Andrew Dallas | Station Manager</h2>
-            <p className="mt-3 text-[16px] text-white/80">SM INTRO</p>
+            <p className="mt-3 text-[16px] text-white/80">Andrew is the life and soul of LCR. In his 3rd and final year in Media and Communications, 
+            he's been a major part of LCR since he first started at Loughborough. Starting with his own show Panic (the show where everything that can go wrong will go wrong) 
+            Andrew now hosts basically all of our collaborations with other LSU sections, jumping at any chance to bring more people on air. For all things LCR, Andrew is your guy!</p>
           </div>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
@@ -39,7 +55,7 @@ export default function AboutUs() {
                   <p className="mt-1 text-[12px] uppercase tracking-[0.8px] text-[#1e9bf0]">{member.role}</p>
                 </div>
               </div>
-              <p className="mt-3 pl-[88px] text-[14px] leading-[22px] text-[#6b7280]">SUBCOM INTROS</p>
+              <p className="mt-3 pl-[88px] text-[14px] leading-[22px] text-[#6b7280]">{member.intro}</p>
             </article>
           ))}
         </div>
