@@ -14,13 +14,19 @@ function PauseIcon() {
 }
 
 function formatTime(seconds) {
-  const minutes = Math.floor(seconds / 60);
-  const remainingSeconds = Math.floor(seconds % 60).toString().padStart(2, '0');
-  return `${minutes}:${remainingSeconds}`;
+  const totalSeconds = Number.isFinite(seconds) ? Math.max(Math.floor(seconds), 0) : 0;
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const remainingSeconds = totalSeconds % 60;
+  const formattedMinutes = hours ? minutes.toString().padStart(2, '0') : minutes;
+  const formattedSeconds = remainingSeconds.toString().padStart(2, '0');
+  return hours
+    ? `${hours}:${formattedMinutes}:${formattedSeconds}`
+    : `${formattedMinutes}:${formattedSeconds}`;
 }
 
 export default function PersistentPlayer() {
-  const { item, isPlaying, togglePlaying, currentTime, duration, seek } = usePlayer();
+  const { item, isPlaying, togglePlaying, currentTime, duration, playbackError, seek } = usePlayer();
   const [isExpanded, setIsExpanded] = useState(false);
 
   if (!item) {
@@ -32,7 +38,7 @@ export default function PersistentPlayer() {
   const itemTitle = isLive ? item.title : item.showName;
   const episodeLabel = isLive ? item.subtitle : `Episode ${item.number}`;
   const canExpand = !isLive;
-  const progressPercentage = duration ? (currentTime / duration) * 100 : 0;
+  const progressPercentage = duration ? Math.min((currentTime / duration) * 100, 100) : 0;
 
   return (
     <aside className={`fixed bottom-4 right-4 z-50 w-[min(360px,calc(100vw-2rem))] rounded-[15px] border border-[#dbe2ea] bg-white p-3 shadow-[0_8px_30px_rgba(17,24,39,0.18)] ${isExpanded ? 'max-h-[calc(100vh-2rem)] overflow-y-auto' : ''}`}>
@@ -43,7 +49,7 @@ export default function PersistentPlayer() {
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">{itemLabel}</p>
           <p className="truncate text-[15px] font-semibold">{itemTitle}</p>
-          <p className="truncate text-[13px] text-[#6b7280]">{episodeLabel}</p>
+          {episodeLabel && <p className="truncate text-[13px] text-[#6b7280]">{episodeLabel}</p>}
         </div>
         {canExpand ? (
           <button
@@ -73,7 +79,9 @@ export default function PersistentPlayer() {
             type="range"
             min="0"
             max={duration}
-            value={currentTime}
+            step="1"
+            value={Math.min(currentTime, duration)}
+            disabled={!duration}
             aria-label="Seek through episode"
             onChange={(event) => seek(Number(event.target.value))}
             style={{
@@ -87,6 +95,7 @@ export default function PersistentPlayer() {
           </div>
         </div>
       ) : null}
+      {playbackError && <p className="mt-2 text-xs text-[#b91c1c]" role="alert">{playbackError}</p>}
     </aside>
   );
 }

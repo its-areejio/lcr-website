@@ -3,19 +3,19 @@
 // @ts-nocheck
 import { useState } from 'react';
 import SiteHeader from '../components/SiteHeader';
-import shows from '../data/shows.json';
+import { activeShows, getShowImage, getShowPagePath } from '../data/currentShows';
 
 export default function OnShowSearch() {
   const [query, setQuery] = useState('');
-  const filtered = shows.filter((show) => show.title.toLowerCase().includes(query.toLowerCase()));
+  const filtered = activeShows.filter((show) => show.title.toLowerCase().includes(query.toLowerCase()));
 
   return (
     <main className="min-h-screen bg-[#f3f4f6] text-[#111827]">
       <SiteHeader active="shows" />
-      <section className="bg-[#e5e7eb] px-5 py-8 md:h-[236px] md:px-12 md:py-12">
+      <section className="flex flex-col justify-center bg-[#e5e7eb] px-5 py-8 text-left md:min-h-[236px] md:px-12 md:py-12">
         <p className="text-[12px] font-bold tracking-[1px] text-[#1e9bf0]">#LCRISMASSIVE</p>
         <h1 className="mt-4 text-[28px] font-bold md:text-[32px]">Our Shows</h1>
-        <p className="mt-4 max-w-[1000px] text-[16px] leading-[26px] text-[#6b7280]">
+        <p className="mt-4 w-full max-w-[1000px] text-[16px] leading-[26px] text-[#6b7280]">
           From morning news, to weekend charts, to student-led weekly slots, we have plenty to prick your ears here at LCR. Have a look at all the shows we’ve got going on!<br />
           Fancy starting your own show? Email us at media@lsu.co.uk
         </p>
@@ -34,10 +34,10 @@ export default function OnShowSearch() {
         </label>
         <div className="mt-10 flex flex-wrap gap-4">
           {filtered.map((show) => (
-            <a key={show.title} href={`/shows/${show.slug}`} className="block w-[301px] rounded-[14px] border border-[#e5e7eb] bg-white p-[13px] transition-shadow hover:shadow-md">
-              <img src={show.image} alt="" className="h-[180px] w-[268px] rounded-[10px] object-cover" />
+            <a key={show.slug} href={getShowPagePath(show)} className="block w-[301px] rounded-[14px] border border-[#e5e7eb] bg-white p-[13px] transition-shadow hover:shadow-md">
+              <img src={getShowImage(show)} alt="" className="h-[180px] w-[268px] rounded-[10px] object-cover" />
               <h3 className="mt-3 text-[14px] font-semibold">{show.title}</h3>
-              <p className="text-[12px] leading-[18px] text-[#6b7280]">{show.time}<br />{show.description}</p>
+              <p className="text-[12px] leading-[18px] text-[#6b7280]">{show['scheduled-time'] || show['scheduled-day']}<br />{show.description}</p>
             </a>
           ))}
         </div>

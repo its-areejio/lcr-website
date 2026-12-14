@@ -3,13 +3,12 @@
 // @ts-nocheck
 import { useEffect, useState } from 'react';
 import SiteHeader from '../components/SiteHeader';
-import { usePlayer } from '../components/PlayerContext';
+import LiveStreamButton from '../components/LiveStreamButton';
 import { getCurrentSong, type CurrentSong } from '../services/songService';
 
 const tracks = ['Title', 'Title', 'Title'];
 
 export default function ListenLiveSustain() {
-  const { item, isPlaying, selectItem, togglePlaying } = usePlayer();
   const [currentSong, setCurrentSong] = useState<CurrentSong | null>(null);
   const [songError, setSongError] = useState('');
 
@@ -41,17 +40,12 @@ export default function ListenLiveSustain() {
     };
   }, []);
 
-  const liveTrack = {
-    kind: 'live',
-    title: currentSong?.title || 'Cemetery Drive',
-    subtitle: currentSong?.artist || 'My Chemical Romance',
-  };
-  const isLivePlaying = item?.kind === 'live' && isPlaying;
-
+  const coverUrl = currentSong?.coverUrl?.trim();
+  const artist = currentSong?.artist?.trim();
   return (
     <main className="min-h-screen bg-[#f3f4f6] text-[#111827]">
       <SiteHeader active="listen" />
-      <section className="bg-[#e5e7eb] px-5 py-8 md:h-[170px] md:px-12 md:py-12">
+      <section className="flex flex-col justify-center bg-[#e5e7eb] px-5 py-8 text-left md:min-h-[170px] md:px-12 md:py-12">
         <p className="text-[12px] font-bold tracking-[1px] text-[#1e9bf0]">#LCRISMASSIVE</p>
         <h1 className="mt-4 text-[28px] font-bold md:text-[32px]">Now Playing</h1>
       </section>
@@ -66,50 +60,20 @@ export default function ListenLiveSustain() {
               </div>
             ))}
           </div>
-          <h2 className="mb-4 mt-12 text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">Next Up</h2>
-          <div className="space-y-4">
-            {tracks.map((track, index) => (
-              <div key={`next-${track}-${index}`} className="w-full rounded-[15px] border border-[#e5e7eb] bg-white px-5 py-[18px]">
-                <p className="block w-full text-left text-lg font-semibold">{track}</p>
-                <p className="text-sm text-[#6b7280]">Artist</p>
-              </div>
-            ))}
-          </div>
         </div>
         <div>
           <h2 className="mb-4 text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">Currently Playing</h2>
           <article className="rounded-[18px] border border-[#e5e7eb] bg-white p-6">
-            <img src={currentSong?.coverUrl || '/assets/cemetery-drive.png'} alt="" className="mx-auto h-[309px] w-[309px] object-cover" />
+            <img
+              src={coverUrl || '/assets/lcr-logo.png'}
+              alt={coverUrl ? `${currentSong?.title || 'Current song'} cover` : 'LCR logo'}
+              className={`mx-auto h-[309px] w-[309px] ${coverUrl ? 'object-cover' : 'object-contain'}`}
+            />
             <div className="mt-5 text-left">
               <h3 className="text-xl font-semibold">{currentSong?.title || 'Cemetery Drive'}</h3>
-              <p className="text-[#6b7280]">{currentSong?.artist || 'My Chemical Romance'}</p>
+              {artist && <p className="text-[#6b7280]">{artist}</p>}
             </div>
-            <div className="mt-6 h-1 rounded bg-[#e5e7eb]"><div className="h-1 w-2/3 rounded bg-[#1e9bf0]" /></div>
-            <div className="mt-1 flex justify-between text-xs text-[#6b7280]"><span>1:45</span><span>3:22</span></div>
-            <div className="mt-4 flex justify-center">
-              <button
-                type="button"
-                aria-label={isLivePlaying ? 'Pause current track' : 'Play current track'}
-                aria-pressed={isLivePlaying}
-                onClick={() => {
-                  if (item?.kind === 'live') {
-                    togglePlaying();
-                  } else {
-                    selectItem(liveTrack, true);
-                  }
-                }}
-                className="flex h-[76px] w-[76px] items-center justify-center rounded-full border border-[rgba(30,155,240,0.25)] bg-[rgba(30,155,240,0.09)] transition-colors hover:bg-[rgba(30,155,240,0.16)]"
-              >
-                {isLivePlaying ? (
-                  <span className="flex gap-1" aria-hidden="true">
-                    <span className="h-6 w-1 rounded-full bg-[#1e9bf0]" />
-                    <span className="h-6 w-1 rounded-full bg-[#1e9bf0]" />
-                  </span>
-                ) : (
-                  <img src="/assets/play.svg" alt="" className="h-6 w-6" />
-                )}
-              </button>
-            </div>
+            <LiveStreamButton className="mx-auto mt-4" />
           </article>
           {songError && <p className="mt-2 text-sm text-[#6b7280]" role="status">{songError}</p>}
         </div>

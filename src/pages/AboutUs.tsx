@@ -12,12 +12,12 @@ export default function AboutUs() {
   return (
     <main className="min-h-screen bg-[#f3f4f6] text-[#111827]">
       <SiteHeader active="about" />
-      <section className="bg-[#e5e7eb] px-5 py-6 md:h-[236px] md:px-12 md:py-8">
+      <section className="flex flex-col justify-center bg-[#e5e7eb] px-5 py-6 text-left md:min-h-[236px] md:px-12 md:py-8">
         <p className="text-[12px] font-bold tracking-[1px] text-[#1e9bf0]">#LCRISMASSIVE</p>
         <h1 className="mt-4 text-[28px] font-bold leading-9 md:mt-4 md:text-[32px] md:leading-10">
           Your Soundtrack to Loughborough
         </h1>
-        <p className="mt-4 max-w-[1306px] text-[16px] leading-[26px] text-[#6b7280]">
+        <p className="mt-4 w-full max-w-[1306px] text-[16px] leading-[26px] text-[#6b7280]">
           We’re Loughborough Campus Radio, the student-run station bringing you the beats, vibes and voices of Loughborough! From chart-toppers and indie gems to live campus updates and shows by students, for students – we keep you tuned in to everything happening on and off campus. Our DJs, hosts, and music lovers work hard to keep every broadcast fresh, fun and totally in sync with student life. So turn up the volume, enjoy the shows, and share our station with your friends!
         </p>
       </section>

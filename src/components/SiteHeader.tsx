@@ -35,12 +35,6 @@ export default function SiteHeader({ active }: { active: 'home' | 'about' | 'sho
           Our Shows
         </Link>
         <Link
-          to="/articles"
-          className={navLinkClass('articles')}
-        >
-          Articles
-        </Link>
-        <Link
           to="/listen-live"
           className={navLinkClass('listen')}
         >
