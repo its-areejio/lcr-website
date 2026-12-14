@@ -11,7 +11,6 @@ import ListenLiveShow from './pages/ListenLiveShow';
 import ListenLive from './pages/ListenLive';
 import Articles from './pages/Articles';
 import Show from './components/Show';
-import Episode from './components/Episode';
 import Article from './components/Article';
 import { PlayerProvider } from './components/PlayerContext';
 import PersistentPlayer from './components/PersistentPlayer';
@@ -64,10 +63,6 @@ function App() {
           React.createElement(Route, {
             path: '/shows/:slug',
             element: React.createElement(Show),
-          }),
-          React.createElement(Route, {
-            path: '/episode/:title',
-            element: React.createElement(Episode),
           }),
           React.createElement(Route, {
             path: '/articles/:slug',
