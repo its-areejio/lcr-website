@@ -8,7 +8,7 @@ import AboutUs from './pages/AboutUs';
 import OnShowSearch from './pages/OnShowSearch';
 import ListenLiveSustain from './pages/ListenLiveSustain';
 import ListenLiveShow from './pages/ListenLiveShow';
-import XLabel from './pages/XLabel';
+import Articles from './pages/Articles';
 import Show from './components/Show';
 import Episode from './components/Episode';
 import Article from './components/Article';
@@ -53,8 +53,8 @@ function App() {
             element: React.createElement(OurShows),
           }),
           React.createElement(Route, {
-            path: '/x-label',
-            element: React.createElement(XLabel),
+            path: '/articles',
+            element: React.createElement(Articles),
           }),
           React.createElement(Route, {
             path: '/on-show-search',

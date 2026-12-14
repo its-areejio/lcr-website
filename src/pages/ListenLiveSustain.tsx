@@ -1,18 +1,51 @@
 // Type checking is disabled for this component because the project currently
 // lacks React's JSX type declarations.
 // @ts-nocheck
+import { useEffect, useState } from 'react';
 import SiteHeader from '../components/SiteHeader';
 import { usePlayer } from '../components/PlayerContext';
+import { getCurrentSong, type CurrentSong } from '../services/songService';
 
 const tracks = ['Title', 'Title', 'Title'];
-const liveTrack = {
-  kind: 'live',
-  title: 'Cemetery Drive',
-  subtitle: 'My Chemical Romance',
-};
 
 export default function ListenLiveSustain() {
   const { item, isPlaying, selectItem, togglePlaying } = usePlayer();
+  const [currentSong, setCurrentSong] = useState<CurrentSong | null>(null);
+  const [songError, setSongError] = useState('');
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadCurrentSong = () => {
+      getCurrentSong()
+        .then((song) => {
+          if (isMounted) {
+            setCurrentSong(song);
+            setSongError('');
+          }
+        })
+        .catch((error: unknown) => {
+          console.error('Unable to load the current song', error);
+          if (isMounted) {
+            setSongError('Live track data is unavailable; showing placeholder data.');
+          }
+        });
+    };
+
+    loadCurrentSong();
+    const refreshInterval = window.setInterval(loadCurrentSong, 30000);
+
+    return () => {
+      isMounted = false;
+      window.clearInterval(refreshInterval);
+    };
+  }, []);
+
+  const liveTrack = {
+    kind: 'live',
+    title: currentSong?.title || 'Cemetery Drive',
+    subtitle: currentSong?.artist || 'My Chemical Romance',
+  };
   const isLivePlaying = item?.kind === 'live' && isPlaying;
 
   return (
@@ -46,10 +79,10 @@ export default function ListenLiveSustain() {
         <div>
           <h2 className="mb-4 text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">Currently Playing</h2>
           <article className="rounded-[18px] border border-[#e5e7eb] bg-white p-6">
-            <img src="/assets/cemetery-drive.png" alt="" className="mx-auto h-[309px] w-[309px] object-cover" />
-            <div className="mt-5 flex items-center justify-between">
-              <div className="min-w-0 flex-1 text-left"><h3 className="text-xl font-semibold">Cemetery Drive</h3><p className="text-[#6b7280]">My Chemical Romance</p></div>
-              <span className="rounded bg-[#1e9bf0] px-2.5 py-1 text-xs font-bold text-white">SUSTAIN</span>
+            <img src={currentSong?.coverUrl || '/assets/cemetery-drive.png'} alt="" className="mx-auto h-[309px] w-[309px] object-cover" />
+            <div className="mt-5 text-left">
+              <h3 className="text-xl font-semibold">{currentSong?.title || 'Cemetery Drive'}</h3>
+              <p className="text-[#6b7280]">{currentSong?.artist || 'My Chemical Romance'}</p>
             </div>
             <div className="mt-6 h-1 rounded bg-[#e5e7eb]"><div className="h-1 w-2/3 rounded bg-[#1e9bf0]" /></div>
             <div className="mt-1 flex justify-between text-xs text-[#6b7280]"><span>1:45</span><span>3:22</span></div>
@@ -78,6 +111,7 @@ export default function ListenLiveSustain() {
               </button>
             </div>
           </article>
+          {songError && <p className="mt-2 text-sm text-[#6b7280]" role="status">{songError}</p>}
         </div>
       </section>
     </main>
