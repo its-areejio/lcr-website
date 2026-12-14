@@ -76,7 +76,7 @@ export default function HomePage() {
                 <>
                   <h2 className="font-bold">{episode.title}</h2>
                   <p className="text-sm text-[#6b7280]">
-                    Episode {episode.number} · {new Date(episode.publishTime).toLocaleDateString('en-US', {
+                    {new Date(episode.publishTime).toLocaleDateString('en-US', {
                       month: 'long',
                       day: 'numeric',
                       timeZone: 'UTC',
