@@ -1,40 +1,91 @@
 // Type checking is disabled for this component because the project currently
 // lacks React's JSX type declarations.
 // @ts-nocheck
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import SiteHeader from '../components/SiteHeader';
 import {
-  activeShows,
+  getAllShows,
   getShowImage,
   getShowPagePath,
-  regularShows,
-  specialShows,
-} from '../data/currentShows';
+  getWeeklyShows,
+  type ScheduledShow,
+  type ShowDetails,
+} from '../services/showService';
 
 const scheduleTabs = [
-  { value: 'Monday', label: 'Monday' },
-  { value: 'Tuesday', label: 'Tuesday' },
-  { value: 'Wednesday', label: 'Wednesday' },
-  { value: 'Thursday', label: 'Thursday' },
-  { value: 'Friday', label: 'Friday' },
-  { value: 'Saturday', label: 'Saturday' },
-  { value: 'Sunday', label: 'Sunday' },
-  { value: 'Special', label: 'Special Broadcasts' },
+  { value: 'Monday', label: 'Monday', dow: 1 },
+  { value: 'Tuesday', label: 'Tuesday', dow: 2 },
+  { value: 'Wednesday', label: 'Wednesday', dow: 3 },
+  { value: 'Thursday', label: 'Thursday', dow: 4 },
+  { value: 'Friday', label: 'Friday', dow: 5 },
+  { value: 'Saturday', label: 'Saturday', dow: 6 },
+  { value: 'Sunday', label: 'Sunday', dow: 7 },
 ];
 
 export default function OurShows() {
   const [selectedDay, setSelectedDay] = useState('Monday');
   const [query, setQuery] = useState('');
+  const [allShows, setAllShows] = useState<ShowDetails[]>([]);
+  const [weeklyShows, setWeeklyShows] = useState<ScheduledShow[]>([]);
+  const [showsError, setShowsError] = useState('');
+  const [scheduleError, setScheduleError] = useState('');
+  const [showsLoading, setShowsLoading] = useState(true);
+  const [scheduleLoading, setScheduleLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getAllShows()
+      .then((shows) => {
+        if (isMounted) {
+          setAllShows(shows);
+          setShowsError('');
+        }
+      })
+      .catch((error: unknown) => {
+        console.error('Unable to load show information', error);
+        if (isMounted) {
+          setShowsError('Show information is unavailable.');
+        }
+      })
+      .finally(() => {
+        if (isMounted) {
+          setShowsLoading(false);
+        }
+      });
+
+    getWeeklyShows()
+      .then((shows) => {
+        if (isMounted) {
+          setWeeklyShows(shows);
+          setScheduleError('');
+        }
+      })
+      .catch((error: unknown) => {
+        console.error('Unable to load the weekly schedule', error);
+        if (isMounted) {
+          setScheduleError('The weekly schedule is unavailable.');
+        }
+      })
+      .finally(() => {
+        if (isMounted) {
+          setScheduleLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const searchResults = useMemo(
-    () => activeShows.filter((show) => show.title.toLowerCase().includes(query.toLowerCase())),
-    [query],
+    () => allShows.filter((show) => show.active && show.title.toLowerCase().includes(query.toLowerCase())),
+    [allShows, query],
   );
-  const scheduledShows = selectedDay === 'Special'
-    ? specialShows
-    : regularShows
-      .filter((show) => show['scheduled-day'] === selectedDay)
-      .sort((first, second) => (first['scheduled-time'] || '').localeCompare(second['scheduled-time'] || ''));
+  const selectedDayNumber = scheduleTabs.find((day) => day.value === selectedDay)?.dow;
+  const scheduledShows = weeklyShows.filter(
+    (show) => show.active && show.dow === selectedDayNumber,
+  );
 
   return (
     <main className="min-h-screen bg-[#f3f4f6] text-[#111827]">
@@ -70,25 +121,37 @@ export default function OurShows() {
             <div className="mt-8 space-y-4 md:mt-[38px]" aria-live="polite">
               <h2 className="text-[24px] font-bold leading-normal">Search Results</h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {searchResults.map((show) => (
-                  <a
-                    key={`search-${show.slug}`}
-                    href={getShowPagePath(show)}
-                    className="block w-full max-w-[301px] rounded-[14px] border border-[#e5e7eb] bg-white p-[13px] transition-shadow hover:shadow-md sm:max-w-none"
-                  >
-                    <img
-                      src={getShowImage(show)}
-                      alt=""
-                      className="aspect-video w-full rounded-[10px] border border-[#e5e7eb] object-cover"
-                    />
-                    <div className="mt-3 space-y-0.5 text-[12px] leading-[18px] text-[#6b7280]">
-                      <h3 className="text-[14px] font-semibold leading-normal text-[#111827]">{show.title}</h3>
-                      <p>{show['scheduled-time'] || show['scheduled-day']}</p>
-                      <p>{show.description}</p>
-                    </div>
-                  </a>
-                ))}
-                {searchResults.length === 0 && <p className="py-8 text-center text-sm text-[#6b7280]">No shows found.</p>}
+                {showsLoading ? (
+                  <p className="py-8 text-center text-sm text-[#6b7280]">Loading shows...</p>
+                ) : showsError ? (
+                  <p className="py-8 text-center text-sm text-[#6b7280]" role="status">{showsError}</p>
+                ) : searchResults.length > 0 ? (
+                  searchResults.map((show) => {
+                    const slot = weeklyShows.find((scheduledShow) => scheduledShow.slug === show.slug);
+                    const dayLabel = scheduleTabs.find((day) => day.dow === slot?.dow)?.label;
+
+                    return (
+                      <a
+                        key={`search-${show.slug}`}
+                        href={getShowPagePath(show)}
+                        className="block w-full max-w-[301px] rounded-[14px] border border-[#e5e7eb] bg-white p-[13px] transition-shadow hover:shadow-md sm:max-w-none"
+                      >
+                        <img
+                          src={getShowImage(show)}
+                          alt=""
+                          className="aspect-video w-full rounded-[10px] border border-[#e5e7eb] object-cover"
+                        />
+                        <div className="mt-3 space-y-0.5 text-[12px] leading-[18px] text-[#6b7280]">
+                          <h3 className="text-[14px] font-semibold leading-normal text-[#111827]">{show.title}</h3>
+                          {slot && <p>{dayLabel} {slot.startTime}</p>}
+                          <p>{show.description}</p>
+                        </div>
+                      </a>
+                    );
+                  })
+                ) : (
+                  <p className="py-8 text-center text-sm text-[#6b7280]">No shows found.</p>
+                )}
               </div>
             </div>
           )}
@@ -106,11 +169,7 @@ export default function OurShows() {
                       ? 'border-[#1e9bf0] bg-[#0e9aeb] font-semibold text-white'
                       : 'border-[#0049ac] bg-white font-medium text-[#1e9bf0]'
                   } ${
-                    value === 'Special'
-                      ? 'md:w-[170px]'
-                      : selectedDay === value
-                        ? 'md:w-[140px]'
-                        : 'md:w-[100px]'
+                    selectedDay === value ? 'md:w-[140px]' : 'md:w-[100px]'
                   } ${
                     selectedDay === value ? 'md:h-[42px]' : ''
                   }`}
@@ -123,7 +182,15 @@ export default function OurShows() {
 
           <div className="-mx-5 mt-5 overflow-x-auto px-5 md:mx-0 md:mt-0 md:bg-[rgba(77,186,247,0.3)] md:px-0">
             <div className="flex min-h-[425px] w-max min-w-full items-start gap-4 py-5 md:px-[53px] md:pt-[23px]">
-              {scheduledShows.length > 0 ? (
+              {scheduleLoading ? (
+                <p className="flex min-h-[300px] w-full min-w-0 items-center justify-center py-8 text-center text-sm text-[#6b7280]">
+                  Loading schedule...
+                </p>
+              ) : scheduleError ? (
+                <p className="flex min-h-[300px] w-full min-w-0 items-center justify-center py-8 text-center text-sm text-[#6b7280]" role="status">
+                  {scheduleError}
+                </p>
+              ) : scheduledShows.length > 0 ? (
                 scheduledShows.map((show) => (
                   <a
                     key={show.slug}
@@ -137,16 +204,14 @@ export default function OurShows() {
                     />
                     <div className="mt-3 space-y-0.5 text-[12px] leading-[18px] text-[#6b7280]">
                       <h3 className="text-[14px] font-semibold leading-normal text-[#111827]">{show.title}</h3>
-                      <p>{show['scheduled-time'] || show['scheduled-day']}</p>
+                      <p>{show.startTime}</p>
                       <p>{show.description}</p>
                     </div>
                   </a>
                 ))
               ) : (
                 <p className="flex min-h-[300px] w-full min-w-0 items-center justify-center py-8 text-center text-sm text-[#6b7280]">
-                  {selectedDay === 'Special'
-                    ? 'No special broadcasts are currently listed.'
-                    : 'No regularly scheduled programming, why not start your own?'}
+                  No active shows are scheduled for {selectedDay}.
                 </p>
               )}
             </div>

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { apiUrl } from './apiUrl';
 
 export type CurrentShow = Record<string, unknown>;
@@ -23,7 +24,7 @@ export type LiveStatus = {
 
 const POLL_INTERVAL_MS = 15000;
 const CURRENT_SHOW_URL = apiUrl('currentshow');
-const LCR_LOGO_PATH = '/assets/lcr-logo.png';
+export const LCR_LOGO_PATH = '/assets/lcr-logo.png';
 const WEEKDAY_NUMBERS: Record<string, number> = {
   Monday: 1,
   Tuesday: 2,
@@ -41,7 +42,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function parseShowDetails(value: unknown, context: string): ShowDetails {
   if (
     !isRecord(value)
-    || typeof value.active !== 'boolean'
     || typeof value.title !== 'string'
     || typeof value.slug !== 'string'
   ) {
@@ -49,7 +49,8 @@ function parseShowDetails(value: unknown, context: string): ShowDetails {
   }
 
   return {
-    active: value.active,
+    active: value.active === true
+      || (typeof value.active === 'string' && value.active.toLowerCase() === 'true'),
     title: value.title,
     slug: value.slug,
     description: typeof value.description === 'string' ? value.description : undefined,
@@ -267,4 +268,88 @@ export async function checkLive(
 
     await waitForNextPoll(signal);
   }
+}
+
+export function useLiveShow(enabled = true) {
+  const [isLive, setIsLive] = useState<boolean | null>(null);
+  const [showName, setShowName] = useState('');
+  const [showDetails, setShowDetails] = useState<ShowDetails | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!enabled) {
+      setIsLive(false);
+      setShowName('');
+      setShowDetails(null);
+      setError('');
+      return;
+    }
+
+    const controller = new AbortController();
+
+    checkLive(({ isLive: live, showName: currentName }) => {
+      setIsLive(live);
+      setShowName(currentName || '');
+    }, controller.signal).catch((requestError: unknown) => {
+      if (!controller.signal.aborted) {
+        console.error('Unable to determine the current live show', requestError);
+        setError('Unable to check the current show.');
+      }
+    });
+
+    return () => controller.abort();
+  }, [enabled]);
+
+  useEffect(() => {
+    if (!enabled || isLive !== true) {
+      setShowDetails(null);
+      if (isLive === false) {
+        setError('');
+      }
+      return;
+    }
+
+    if (!showName) {
+      setShowDetails(null);
+      setError('The current show name is unavailable.');
+      return;
+    }
+
+    const slug = getReadableShowSlug(showName);
+    if (!slug) {
+      setShowDetails(null);
+      setError('Unable to identify the current show.');
+      return;
+    }
+
+    let isMounted = true;
+    setShowDetails(null);
+    setError('');
+
+    getShowBySlug(slug)
+      .then((details) => {
+        if (isMounted) {
+          setShowDetails(details);
+          setError('');
+        }
+      })
+      .catch((requestError: unknown) => {
+        console.error(`Unable to load show information for "${slug}"`, requestError);
+        if (isMounted) {
+          setError('Current show details are unavailable.');
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [enabled, isLive, showName]);
+
+  return {
+    isLive: isLive === true,
+    liveStatus: isLive,
+    showName,
+    showDetails,
+    error,
+  };
 }

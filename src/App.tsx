@@ -9,9 +9,7 @@ import OnShowSearch from './pages/OnShowSearch';
 import ListenLiveSustain from './pages/ListenLiveSustain';
 import ListenLiveShow from './pages/ListenLiveShow';
 import ListenLive from './pages/ListenLive';
-import Articles from './pages/Articles';
 import Show from './components/Show';
-import Article from './components/Article';
 import { PlayerProvider } from './components/PlayerContext';
 import PersistentPlayer from './components/PersistentPlayer';
 
@@ -53,20 +51,12 @@ function App() {
             element: React.createElement(OurShows),
           }),
           React.createElement(Route, {
-            path: '/articles',
-            element: React.createElement(Articles),
-          }),
-          React.createElement(Route, {
             path: '/on-show-search',
             element: React.createElement(OnShowSearch),
           }),
           React.createElement(Route, {
             path: '/shows/:slug',
             element: React.createElement(Show),
-          }),
-          React.createElement(Route, {
-            path: '/articles/:slug',
-            element: React.createElement(Article),
           }),
           React.createElement(Route, {
             path: '/listen-live',

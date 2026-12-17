@@ -2,20 +2,58 @@
 // lacks React's JSX type declarations.
 // @ts-nocheck
 import { useEffect, useState } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import SiteHeader from './SiteHeader';
 import { usePlayer } from './PlayerContext';
-import { activeShows, getShowImage } from '../data/currentShows';
 import { getShowEpisodes, type ShowEpisode } from '../services/episodeService';
+import { getShowBySlug, getShowImage, type ShowDetails } from '../services/showService';
 
 export default function Show() {
   const { slug } = useParams();
   const { item: episodeToPlay, isPlaying, selectItem, togglePlaying } = usePlayer();
-  const show = activeShows.find((entry) => entry.slug === slug);
+  const [show, setShow] = useState<ShowDetails | null>(null);
+  const [showLoading, setShowLoading] = useState(true);
+  const [showError, setShowError] = useState('');
   const [pastEpisodes, setPastEpisodes] = useState<ShowEpisode[] | null>(null);
   const [episodesError, setEpisodesError] = useState('');
   const pageTitle = show?.title || slug;
   const pageDescription = show?.description?.trim();
+
+  useEffect(() => {
+    if (!slug) {
+      setShow(null);
+      setShowLoading(false);
+      setShowError('Show information is unavailable.');
+      return;
+    }
+
+    let isMounted = true;
+    setShow(null);
+    setShowLoading(true);
+    setShowError('');
+
+    getShowBySlug(slug)
+      .then((showDetails) => {
+        if (isMounted) {
+          setShow(showDetails);
+        }
+      })
+      .catch((error: unknown) => {
+        console.error('Unable to load show information', error);
+        if (isMounted) {
+          setShowError('Show information is unavailable.');
+        }
+      })
+      .finally(() => {
+        if (isMounted) {
+          setShowLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [slug]);
 
   useEffect(() => {
     if (!show) {
@@ -46,7 +84,21 @@ export default function Show() {
   }, [show?.slug]);
 
   if (!show) {
-    return <Navigate to="/shows" replace />;
+    if (showLoading) {
+      return (
+        <main className="min-h-screen bg-[#f3f4f6] text-[#111827]">
+          <SiteHeader active="shows" />
+          <p className="px-5 py-8 text-sm text-[#6b7280]">Loading show...</p>
+        </main>
+      );
+    }
+
+    return (
+      <main className="min-h-screen bg-[#f3f4f6] text-[#111827]">
+        <SiteHeader active="shows" />
+        <p className="px-5 py-8 text-sm text-[#6b7280]" role="status">{showError}</p>
+      </main>
+    );
   }
 
   return (

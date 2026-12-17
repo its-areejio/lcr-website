@@ -5,7 +5,7 @@ import { Navigate } from 'react-router-dom';
 import SiteHeader from '../components/SiteHeader';
 import JustPlayed from '../components/JustPlayed';
 import LiveStreamButton from '../components/LiveStreamButton';
-import useLiveShow from '../hooks/useLiveShow';
+import { useLiveShow } from '../services/showService';
 
 export default function ListenLiveShow() {
   const { liveStatus, showName, showDetails, error: loadError } = useLiveShow();

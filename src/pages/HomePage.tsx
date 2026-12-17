@@ -4,17 +4,47 @@
 import { useEffect, useState } from 'react';
 import SiteHeader from '../components/SiteHeader';
 import LiveNow from '../components/LiveNow';
-import { getShowImage, getShowPagePath, regularShows } from '../data/currentShows';
 import { getRecentEpisodes, type RecentEpisode } from '../services/episodeService';
-
-const today = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'Europe/London' }).format(new Date());
-const todaysShows = regularShows
-  .filter((show) => show['scheduled-day'] === today)
-  .sort((first, second) => (first['scheduled-time'] || '').localeCompare(second['scheduled-time'] || ''));
+import {
+  getShowImage,
+  getShowPagePath,
+  getTodayShows,
+  type ScheduledShow,
+} from '../services/showService';
 
 export default function HomePage() {
   const [recentEpisodes, setRecentEpisodes] = useState<RecentEpisode[]>([]);
   const [episodeError, setEpisodeError] = useState('');
+  const [todaysShows, setTodaysShows] = useState<ScheduledShow[]>([]);
+  const [showsError, setShowsError] = useState('');
+  const [showsLoading, setShowsLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getTodayShows()
+      .then((shows) => {
+        if (isMounted) {
+          setTodaysShows(shows);
+          setShowsError('');
+        }
+      })
+      .catch((error: unknown) => {
+        console.error('Unable to load today’s shows', error);
+        if (isMounted) {
+          setShowsError('Today’s shows are unavailable.');
+        }
+      })
+      .finally(() => {
+        if (isMounted) {
+          setShowsLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -61,9 +91,13 @@ export default function HomePage() {
                 todaysShows.map((show) => (
                   <a key={show.slug} href={getShowPagePath(show)} className="block transition-opacity hover:opacity-80">
                     <img src={getShowImage(show)} alt="" className="aspect-video w-full rounded-xl object-cover" />
-                    <div><h2 className="font-bold">{show.title}</h2><p className="text-sm text-[#6b7280]">{show['scheduled-time']}<br />{show.description}</p></div>
+                    <div><h2 className="font-bold">{show.title}</h2><p className="text-sm text-[#6b7280]">{show.startTime}<br />{show.description}</p></div>
                   </a>
                 ))
+              ) : showsError ? (
+                <p className="text-sm text-[#6b7280]" role="status">{showsError}</p>
+              ) : showsLoading ? (
+                <p className="text-sm text-[#6b7280]">Loading today’s shows...</p>
               ) : (
                 <p className="text-sm text-[#6b7280]">No shows scheduled today.</p>
               )}

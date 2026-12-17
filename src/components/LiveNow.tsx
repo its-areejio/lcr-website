@@ -4,7 +4,7 @@
 import { Link } from 'react-router-dom';
 import LiveStreamButton from './LiveStreamButton';
 import { usePlayer } from './PlayerContext';
-import useLiveShow from '../hooks/useLiveShow';
+import { useLiveShow } from '../services/showService';
 
 export default function LiveNow({ showWhenLive = false, imageSrc } = {}) {
   const { liveSong: currentSong, liveSongError: songError } = usePlayer();
