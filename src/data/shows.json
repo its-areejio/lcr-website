@@ -240,7 +240,7 @@
   {
     "description": "LCR explores all that goes on inside the Loughborough Bubble and play you 2 hours of bangers from 3pm. #TheBubble",
     "tags": "",
-    "active": true,
+    "active": false,
     "scheduled-day": "Wednesday",
     "scheduled-time": "15:00",
     "_id": "5a09c63e1401ed2a0ed57355",

@@ -1,3 +1,5 @@
+import { apiUrl } from './apiUrl';
+
 export type RecentEpisode = {
   id: string;
   title: string;
@@ -44,7 +46,7 @@ function getAudioUrlFromMetafile(metafileUrl: string): string {
 }
 
 export async function getRecentEpisodes(): Promise<RecentEpisode[]> {
-  const response = await fetch('/lcr-api/api/public/episode?limit=5', {
+  const response = await fetch(apiUrl('episode?limit=5'), {
     headers: {
       Accept: 'application/json',
     },
@@ -83,7 +85,7 @@ export async function getRecentEpisodes(): Promise<RecentEpisode[]> {
 
 export async function getShowEpisodes(showSlug: string): Promise<ShowEpisode[]> {
   const response = await fetch(
-    `/lcr-api/api/public/episode/byshow/${encodeURIComponent(showSlug)}`,
+    apiUrl(`episode/byshow/${encodeURIComponent(showSlug)}`),
     {
       headers: {
         Accept: 'application/json',

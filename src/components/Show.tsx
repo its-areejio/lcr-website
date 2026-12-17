@@ -66,15 +66,15 @@ export default function Show() {
           </p>
         )}
       </section>
-      <section className="grid gap-10 px-5 py-8 md:grid-cols-[minmax(0,711px)_455px] md:gap-[49px] md:px-11 md:pt-[68px]">
+      <section className="mx-auto grid w-full grid-cols-1 gap-10 px-5 py-8 md:px-11 lg:max-w-[1440px] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12 lg:pt-[68px]">
         <div>
           <img
             src={getShowImage(show)}
             alt={pageTitle}
-            className="h-[240px] w-full rounded-[10px] border border-[#e5e7eb] object-cover md:h-[392px]"
+            className="aspect-video w-full rounded-[10px] border border-[#e5e7eb] object-cover"
           />
         </div>
-        <div className="md:pt-3">
+        <div className="lg:pt-3">
           <h2 className="mb-[15px] text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">
             Past Episodes
           </h2>

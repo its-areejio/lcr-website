@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 
 export default function SiteHeader({ active }: { active: 'home' | 'about' | 'shows' | 'articles' | 'listen' }) {
   const navLinkClass = (label: 'about' | 'shows' | 'articles' | 'listen') =>
-    `flex h-11 items-center text-[13px] font-bold md:h-auto md:text-[20px] ${
+    `flex h-11 items-center text-[13px] font-bold lg:h-auto lg:text-[20px] ${
       active === label
         ? 'relative z-10 -rotate-[1deg] bg-[#0049ac] px-2.5 py-1.5 shadow-[8px_8px_0_#000]'
         : ''
@@ -21,7 +21,7 @@ export default function SiteHeader({ active }: { active: 'home' | 'about' | 'sho
           Loughborough Campus Radio
         </Link>
       </div>
-      <nav className="flex h-11 items-start justify-between border-b border-[#0049ac] px-5 md:absolute md:right-12 md:top-0 md:h-[60px] md:w-[498px] md:items-center md:border-0 md:px-0">
+      <nav className="flex h-11 items-start justify-between border-b border-[#0049ac] px-5 lg:absolute lg:right-12 lg:top-0 lg:h-[60px] lg:w-[498px] lg:items-center lg:border-0 lg:px-0">
         <Link
           to="/about"
           className={navLinkClass('about')}

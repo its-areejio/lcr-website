@@ -34,8 +34,8 @@ export default function OnShowSearch() {
         </label>
         <div className="mt-10 flex flex-wrap gap-4">
           {filtered.map((show) => (
-            <a key={show.slug} href={getShowPagePath(show)} className="block w-[301px] rounded-[14px] border border-[#e5e7eb] bg-white p-[13px] transition-shadow hover:shadow-md">
-              <img src={getShowImage(show)} alt="" className="h-[180px] w-[268px] rounded-[10px] object-cover" />
+            <a key={show.slug} href={getShowPagePath(show)} className="block w-full max-w-[301px] rounded-[14px] border border-[#e5e7eb] bg-white p-[13px] transition-shadow hover:shadow-md">
+              <img src={getShowImage(show)} alt="" className="aspect-video w-full rounded-[10px] object-cover" />
               <h3 className="mt-3 text-[14px] font-semibold">{show.title}</h3>
               <p className="text-[12px] leading-[18px] text-[#6b7280]">{show['scheduled-time'] || show['scheduled-day']}<br />{show.description}</p>
             </a>

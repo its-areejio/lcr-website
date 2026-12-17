@@ -2,46 +2,41 @@
 // lacks React's JSX type declarations.
 // @ts-nocheck
 import { useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
-import { getCurrentSong } from '../services/songService';
+import { Navigate } from 'react-router-dom';
+import ListenLiveSustain from './ListenLiveSustain';
+import { checkLive } from '../services/showService';
 
 export default function ListenLive() {
-  const [destination, setDestination] = useState('');
+  const [isLive, setIsLive] = useState(false);
   const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
-    let isMounted = true;
+    const controller = new AbortController();
 
-    getCurrentSong()
-      .then((song) => {
-        if (isMounted) {
-          setDestination(song.show ? '/listen-live/show' : '/listen-live/sustain');
-        }
-      })
-      .catch((error: unknown) => {
+    checkLive(({ isLive: live }) => {
+      setIsLive(live);
+      setLoadError('');
+    }, controller.signal).catch((error: unknown) => {
+      if (!controller.signal.aborted) {
         console.error('Unable to determine the current show', error);
-        if (isMounted) {
-          setLoadError('Unable to check what is currently on air.');
-        }
-      });
+      }
+    });
 
-    return () => {
-      isMounted = false;
-    };
+    return () => controller.abort();
   }, []);
 
-  if (destination) {
-    return <Navigate to={destination} replace />;
+  if (isLive) {
+    return <Navigate to="/listen-live/show" replace />;
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#f3f4f6] px-5 text-[#111827]">
-      <p role={loadError ? 'alert' : 'status'}>
-        {loadError || 'Checking what is currently on air...'}
-      </p>
-      <Link to="/listen-live/sustain" className="text-[#1e9bf0] underline">
-        Continue to Sustain
-      </Link>
-    </main>
+    <>
+      <ListenLiveSustain />
+      {loadError && (
+        <p className="bg-[#f3f4f6] px-5 pb-4 text-center text-sm text-[#6b7280]" role="alert">
+          {loadError}
+        </p>
+      )}
+    </>
   );
 }

@@ -16,14 +16,14 @@ export default function Articles() {
           <p>Want to add to the library? Write for LABEL!</p>
         </div>
       </section>
-      <section className="grid grid-cols-1 gap-3 px-5 py-9 md:grid-cols-4 md:py-[45px]">
+      <section className="grid grid-cols-1 gap-3 px-5 py-9 sm:grid-cols-2 lg:grid-cols-4 md:py-[45px]">
         {articles.map((article) => (
           <a
             key={article.slug}
             href={`/articles/${article.slug}`}
-            className="mx-0 block h-[200px] w-full max-w-none rounded-[10px] border border-[#e5e7eb] bg-white p-2 transition-shadow hover:shadow-md"
+            className="mx-0 block min-h-[200px] w-full max-w-none rounded-[10px] border border-[#e5e7eb] bg-white p-2 transition-shadow hover:shadow-md"
           >
-            <div className="h-[105px] w-full rounded-[7px] border border-[#e5e7eb] bg-[#f3f4f6]" />
+            <div className="aspect-video w-full rounded-[7px] border border-[#e5e7eb] bg-[#f3f4f6]" />
             <div className="mt-2 space-y-0.5 text-[10px] leading-[14px]">
               <h2 className="text-[10px] font-semibold leading-normal text-[#111827]">{article.title}</h2>
               <p className="text-[#6b7280]">{article.description}</p>

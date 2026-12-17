@@ -1,3 +1,5 @@
+import { apiUrl } from './apiUrl';
+
 export type CurrentSong = {
   title: string;
   artist?: string;
@@ -17,7 +19,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export async function getCurrentSong(): Promise<CurrentSong> {
-  const response = await fetch('/lcr-api/api/public/songs/now', {
+  const response = await fetch(apiUrl('songs/now'), {
     headers: {
       Accept: 'application/json',
     },
@@ -58,7 +60,7 @@ export async function getCurrentSong(): Promise<CurrentSong> {
 }
 
 export async function getRecentTracks(): Promise<RecentTrack[]> {
-  const response = await fetch('/lcr-api/api/public/songs/recent?limit=5&skip=1', {
+  const response = await fetch(apiUrl('songs/recent?limit=5&skip=1'), {
     headers: {
       Accept: 'application/json',
     },

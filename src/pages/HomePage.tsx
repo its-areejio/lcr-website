@@ -49,10 +49,10 @@ export default function HomePage() {
         />
       </section>
       <section className="px-6 py-8 md:px-12">
-        <div className="grid gap-8 md:grid-cols-[390px_325px_1fr]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.2fr_1.3fr_1fr]">
           <div className="space-y-5">
             <h2 className="text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">Live Right Now</h2>
-            <LiveNow />
+            <LiveNow showWhenLive imageSrc="/assets/player-photo.jpeg" />
           </div>
           <div className="space-y-4">
             <h2 className="text-[20px] font-bold uppercase tracking-[1px] text-[#1e9bf0]">Today's Shows</h2>
@@ -60,7 +60,7 @@ export default function HomePage() {
               {todaysShows.length > 0 ? (
                 todaysShows.map((show) => (
                   <a key={show.slug} href={getShowPagePath(show)} className="block transition-opacity hover:opacity-80">
-                    <img src={getShowImage(show)} alt="" className="h-[218px] w-full rounded-xl object-cover" />
+                    <img src={getShowImage(show)} alt="" className="aspect-video w-full rounded-xl object-cover" />
                     <div><h2 className="font-bold">{show.title}</h2><p className="text-sm text-[#6b7280]">{show['scheduled-time']}<br />{show.description}</p></div>
                   </a>
                 ))

@@ -38,7 +38,7 @@ export default function OurShows() {
 
   return (
     <main className="min-h-screen bg-[#f3f4f6] text-[#111827]">
-      <div className="mx-auto min-h-screen w-full max-w-[390px] overflow-hidden bg-[#f3f4f6] md:max-w-[1440px]">
+      <div className="mx-auto min-h-screen w-full max-w-[1440px] overflow-hidden bg-[#f3f4f6]">
         <SiteHeader active="shows" />
 
         <section id="about" className="flex flex-col justify-center space-y-4 bg-[#e5e7eb] px-5 py-8 text-left md:min-h-[236px] md:space-y-0 md:px-12 md:py-12">
@@ -69,17 +69,17 @@ export default function OurShows() {
           {query.trim() && (
             <div className="mt-8 space-y-4 md:mt-[38px]" aria-live="polite">
               <h2 className="text-[24px] font-bold leading-normal">Search Results</h2>
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {searchResults.map((show) => (
                   <a
                     key={`search-${show.slug}`}
                     href={getShowPagePath(show)}
-                    className="block w-[301px] rounded-[14px] border border-[#e5e7eb] bg-white p-[13px] transition-shadow hover:shadow-md md:w-full"
+                    className="block w-full max-w-[301px] rounded-[14px] border border-[#e5e7eb] bg-white p-[13px] transition-shadow hover:shadow-md sm:max-w-none"
                   >
                     <img
                       src={getShowImage(show)}
                       alt=""
-                      className="h-[180px] w-full rounded-[10px] border border-[#e5e7eb] object-cover"
+                      className="aspect-video w-full rounded-[10px] border border-[#e5e7eb] object-cover"
                     />
                     <div className="mt-3 space-y-0.5 text-[12px] leading-[18px] text-[#6b7280]">
                       <h3 className="text-[14px] font-semibold leading-normal text-[#111827]">{show.title}</h3>
@@ -128,12 +128,12 @@ export default function OurShows() {
                   <a
                     key={show.slug}
                     href={getShowPagePath(show)}
-                    className="block w-[301px] shrink-0 rounded-[14px] border border-[#e5e7eb] bg-white p-[13px] transition-shadow hover:shadow-md"
+                    className="block w-[calc(100vw_-_2.5rem)] max-w-[301px] shrink-0 rounded-[14px] border border-[#e5e7eb] bg-white p-[13px] transition-shadow hover:shadow-md"
                   >
                     <img
                       src={getShowImage(show)}
                       alt=""
-                      className="h-[180px] w-full rounded-[10px] border border-[#e5e7eb] object-cover"
+                      className="aspect-video w-full rounded-[10px] border border-[#e5e7eb] object-cover"
                     />
                     <div className="mt-3 space-y-0.5 text-[12px] leading-[18px] text-[#6b7280]">
                       <h3 className="text-[14px] font-semibold leading-normal text-[#111827]">{show.title}</h3>
@@ -143,7 +143,7 @@ export default function OurShows() {
                   </a>
                 ))
               ) : (
-                <p className="flex min-h-[300px] w-full min-w-[300px] items-center justify-center py-8 text-center text-sm text-[#6b7280]">
+                <p className="flex min-h-[300px] w-full min-w-0 items-center justify-center py-8 text-center text-sm text-[#6b7280]">
                   {selectedDay === 'Special'
                     ? 'No special broadcasts are currently listed.'
                     : 'No regularly scheduled programming, why not start your own?'}

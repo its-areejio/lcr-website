@@ -5,6 +5,10 @@ import { loadEnv } from 'vite';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
 
+  if (!env.BASE_API_URL) {
+    throw new Error('BASE_API_URL must be set in the .env file');
+  }
+
   return {
     plugins: [react()],
     server: {
